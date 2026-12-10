@@ -280,8 +280,8 @@ def angebotsentwurf_anlegen(kunde: str, kontakt_emails: list[str], positionen: l
 
 @_sicher(schreibend=True)
 def angebotsentwurf_positionen_setzen(angebotsnr: str, positionen: list[dict], verkaufsbedingungen: str = "") -> str:
-    """Ersetzt ALLE Positionen eines Angebots im Status ENTWURF (versendete, genehmigte und gesperrte
-    Angebote sind ausgeschlossen). Vorher angebot_lesen aufrufen: Die übergebene Liste ist die komplette
+    """Ersetzt ALLE Positionen eines Angebots im Status Entwurf oder versendet (genehmigte, umgewandelte,
+    abgelaufene, archivierte, bestellte und abgeschlossene Angebote sind ausgeschlossen, der Status bleibt). Vorher angebot_lesen aufrufen: Die übergebene Liste ist die komplette
     neue Liste in der gewünschten Reihenfolge - was fehlt, wird entfernt. positionen: Liste aus
     {"produkt": Produkt-Key, "menge": Zahl (Standard 1), "preis": netto (optional, sonst Katalogpreis),
     "text": Positionstext}. Ohne "text" gilt der Katalogtext - eigene Texte, die bleiben sollen, immer
@@ -296,8 +296,8 @@ def angebotsentwurf_positionen_setzen(angebotsnr: str, positionen: list[dict], v
 @_sicher(schreibend=True)
 def angebotsentwurf_kopf_setzen(angebotsnr: str, gueltig_bis: str = "", bezeichnung: str | None = None,
                                 oeffentliche_notiz: str | None = None) -> str:
-    """Ändert Kopf-Felder eines Angebots im Status ENTWURF (versendete, genehmigte und gesperrte Angebote
-    sind ausgeschlossen). Mindestens eines der Felder angeben. gueltig_bis JJJJ-MM-TT (Grenzen stehen in
+    """Ändert Kopf-Felder eines Angebots im Status Entwurf oder versendet (genehmigte, umgewandelte,
+    abgelaufene, archivierte, bestellte und abgeschlossene Angebote sind ausgeschlossen, der Status bleibt). Mindestens eines der Felder angeben. gueltig_bis JJJJ-MM-TT (Grenzen stehen in
     den Server-Hinweisen). bezeichnung wird wie beim Anlegen bereinigt und darf nicht leer sein.
     oeffentliche_notiz leer übergeben, um eine vorhandene öffentliche Notiz zu löschen."""
     return t.angebotsentwurf_kopf_setzen(_aufrufer(), angebotsnr, gueltig_bis, bezeichnung, oeffentliche_notiz)

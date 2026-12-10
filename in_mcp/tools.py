@@ -950,16 +950,22 @@ def angebotsentwurf_anlegen(aufrufer: str, kunde: str, kontakt_emails: list[str]
             "Bitte in Invoice Ninja prüfen und von dort versenden." + hinweis)
 
 
+ANGEBOT_AENDERBAR = ("1", "2")   # Entwurf, versendet
+
+
 def _entwurf_pruefen(q: dict) -> None:
-    """Sperren für Änderungen an einem Angebotsentwurf: nur Status Entwurf, nicht archiviert, nicht
-    bestellt, nicht abgeschlossen. Gemeinsam für angebotsentwurf_positionen_setzen und
+    """Sperren für Änderungen an einem Angebot: nur Status Entwurf oder versendet, nicht archiviert,
+    nicht bestellt, nicht abgeschlossen. Versendet ist erlaubt, weil Invoice Ninja es zulässt und
+    manche Abläufe neue Angebote sofort als versendet markieren (Entscheidung 10.12.2026). Gemeinsam für angebotsentwurf_positionen_setzen und
     angebotsentwurf_kopf_setzen."""
     status = str(q.get("status_id"))
-    if q.get("archived_at") or status != "1":
+    if q.get("archived_at") or status not in ANGEBOT_AENDERBAR:
         was = "archiviert" if q.get("archived_at") else QUOTE_STATUS.get(status, status)
-        raise ToolFehler(f"Angebot {q['number']} ist {was}, nicht Entwurf. Nur Entwürfe lassen sich ändern.")
-    sperren = (("bestellt", "ist bereits bestellt. Nur unbestellte Entwürfe lassen sich ändern."),
-               ("abgeschlossen", "ist als abgeschlossen markiert. Nur Entwürfe lassen sich ändern."))
+        raise ToolFehler(f"Angebot {q['number']} ist {was}. Nur Entwürfe und versendete Angebote "
+                         "lassen sich ändern.")
+    sperren = (("bestellt", "ist bereits bestellt. Nur unbestellte Angebote lassen sich ändern."),
+               ("abgeschlossen", "ist als abgeschlossen markiert. Abgeschlossene Angebote lassen sich "
+                                 "nicht ändern."))
     for rolle, grund in sperren:
         feld_ = K.feld("angebot", rolle)
         if feld_ and _ja(q.get(feld_)):
@@ -992,7 +998,7 @@ def angebotsentwurf_positionen_setzen(aufrufer: str, angebotsnr: str, positionen
         netto, _mwst, brutto = angebot.summen(liste)
     return (f"Angebotsentwurf {q['number']}: {len(liste)} Positionen gesetzt. "
             f"Netto {netto_vorher:.2f} € → {netto:.2f} €, brutto {brutto_vorher:.2f} € → {brutto:.2f} €."
-            f"{vkb_text} Status Entwurf, nicht versendet.")
+            f"{vkb_text} Status bleibt {QUOTE_STATUS.get(str(q.get('status_id')), 'unverändert')}.")
 
 
 _KOPF_LABEL = {"gueltig_bis": "Gültig bis", "bezeichnung": "Bezeichnung", "oeffentliche_notiz": "öffentliche Notiz"}

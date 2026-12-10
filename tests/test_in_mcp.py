@@ -762,9 +762,9 @@ def _line_item_aufrufe(stand):
 
 
 def test_positionen_setzen_nur_entwurf(schreib_mock):
-    for i, status in enumerate(("2", "3", "4", "-1")):
+    for i, status in enumerate(("3", "4", "-1")):
         _entwurf(schreib_mock, nr=f"AG126031{i}", status=status)
-        with pytest.raises(t.ToolFehler, match="nicht Entwurf"):
+        with pytest.raises(t.ToolFehler, match="Nur Entwürfe und versendete"):
             t.angebotsentwurf_positionen_setzen("desktop", f"AG126031{i}", [{"produkt": "BAMA"}])
     _entwurf(schreib_mock, nr="AG1260320", archived_at=1700000000)
     with pytest.raises(t.ToolFehler, match="archiviert"):
@@ -887,9 +887,9 @@ def test_kopf_setzen_mindestens_ein_feld_noetig(schreib_mock):
 
 
 def test_kopf_setzen_nur_entwurf(schreib_mock):
-    for i, status in enumerate(("2", "3", "4", "-1")):
+    for i, status in enumerate(("3", "4", "-1")):
         _entwurf(schreib_mock, nr=f"AG126051{i}", status=status)
-        with pytest.raises(t.ToolFehler, match="nicht Entwurf"):
+        with pytest.raises(t.ToolFehler, match="Nur Entwürfe und versendete"):
             t.angebotsentwurf_kopf_setzen("desktop", f"AG126051{i}", oeffentliche_notiz="x")
     _entwurf(schreib_mock, nr="AG1260520", archived_at=1700000000)
     with pytest.raises(t.ToolFehler, match="archiviert"):
@@ -997,8 +997,8 @@ def test_vkb_abnahme_6_zwei_vkb_fehler(schreib_mock):
 
 
 def test_vkb_abnahme_7_nicht_entwurf_gesperrt(schreib_mock):
-    _entwurf(schreib_mock, status="2", vkb="VKBeBM")
-    with pytest.raises(t.ToolFehler, match="nicht Entwurf"):
+    _entwurf(schreib_mock, status="3", vkb="VKBeBM")
+    with pytest.raises(t.ToolFehler, match="Nur Entwürfe und versendete"):
         t.angebotsentwurf_positionen_setzen("desktop", "AG1260300",
                                             [{"produkt": "RAeBM"}, {"produkt": "VKBeBM", "text": "X"}])
     assert _line_item_aufrufe(schreib_mock) == []
@@ -1341,3 +1341,16 @@ def test_dockerfile_laeuft_nicht_als_root():
     assert "\nUSER app\n" in text or text.rstrip().endswith("USER app")
     # USER muss NACH dem chown des Datenverzeichnisses stehen, sonst bleibt /data root-eigen
     assert text.index("USER app") > text.index("chown")
+
+
+def test_versendetes_angebot_aenderbar(schreib_mock):
+    """Seit 10.12.2026: versendete Angebote (Status 2) lassen sich ändern, der Status bleibt."""
+    _entwurf(schreib_mock, nr="AG1260330", status="2")
+    text = t.angebotsentwurf_positionen_setzen("desktop", "AG1260330", [{"produkt": "BAMA", "text": "Neu"}])
+    assert len(_line_item_aufrufe(schreib_mock)) == 1
+    assert "Status bleibt versendet" in text
+    text = t.angebotsentwurf_kopf_setzen("desktop", "AG1260330", oeffentliche_notiz="x")
+    assert "geändert" in text
+    _entwurf(schreib_mock, nr="AG1260331", status="2", custom_value3="yes")
+    with pytest.raises(t.ToolFehler, match="bestellt"):
+        t.angebotsentwurf_positionen_setzen("desktop", "AG1260331", [{"produkt": "BAMA"}])

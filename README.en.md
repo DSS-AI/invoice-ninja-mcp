@@ -264,7 +264,7 @@ This is how the custom fields are used in DSS-Siegmund's Invoice Ninja instance.
 
 Quote rules from the same file:
 
-- Terms of sale `VKBMA` and `AKAllg`, default `VKBMA`. In addition the pattern `^VKB`: every
+- Terms of sale `VKMAZ90`, `VKMAZ50`, `AVKZ90` and `AVKZ50` (since 17.11.2026, previously `VKBMA`/`AKAllg`), default `VKMAZ90`. In addition the pattern `^VKB`: every
   catalog product whose key starts with `VKB` also counts as terms of sale
 - `IndLeist` is the product for individual services, it needs a text and a price
 - Drafts are valid for at least 14 and at most 60 days, 14 days if not specified
@@ -494,13 +494,13 @@ sale that were set, with their source. With a PMS connection, the draft is recor
   (none), if omitted `standard_verkaufsbedingungen`
 
 **`angebotsentwurf_positionen_setzen(angebotsnr, positionen, verkaufsbedingungen)`** (set draft line items)
-Replaces all line items of a quote. Allowed only for status draft and not archived, and with the
+Replaces all line items of a quote. Allowed for status draft or sent and not archived, and with the
 roles `angebot.bestellt` and `angebot.abgeschlossen` also only if neither switch is set. The list
 passed in is the complete new list in the desired order, anything missing is removed. Call
 `angebot_lesen` first. Per line item only product, text, quantity, price and the VAT from the
 catalog are written, discounts and other fields of individual line items are lost. Header,
-recipients and custom fields of the quote stay unchanged. The answer states net and gross before
-and after. `destructiveHint: false`.
+recipients and custom fields of the quote stay unchanged, so does the status: a sent quote stays
+sent, Invoice Ninja does not send anything again. The answer states net and gross before and after. `destructiveHint: false`.
 - `angebotsnr` (str, required)
 - `positionen` (list[dict], required): as for `angebotsentwurf_anlegen`. Without `text` the
   catalog text applies, so always send your own texts along
@@ -511,7 +511,7 @@ and after. `destructiveHint: false`.
 
 **`angebotsentwurf_kopf_setzen(angebotsnr, gueltig_bis, bezeichnung, oeffentliche_notiz)`** (set draft header)
 Changes header data of a quote. The same locks as for `angebotsentwurf_positionen_setzen` apply:
-only status draft, not archived, and with the roles `angebot.bestellt` and
+only status draft or sent, not archived, and with the roles `angebot.bestellt` and
 `angebot.abgeschlossen` also only if neither switch is set. At least one field is required,
 fields not given stay unchanged. The answer names the changed fields. `destructiveHint: false`.
 - `angebotsnr` (str, required)

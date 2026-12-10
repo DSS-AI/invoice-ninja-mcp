@@ -265,7 +265,7 @@ in `beispiele/instanz.dss.yaml`, die Beschriftungen sind die in Invoice Ninja ei
 
 Angebotsregeln derselben Datei:
 
-- Verkaufsbedingungen `VKBMA` und `AKAllg`, Standard `VKBMA`. Dazu das Muster `^VKB`: Jedes
+- Verkaufsbedingungen `VKMAZ90`, `VKMAZ50`, `AVKZ90` und `AVKZ50` (seit 17.11.2026, vorher `VKBMA`/`AKAllg`), Standard `VKMAZ90`. Dazu das Muster `^VKB`: Jedes
   Katalogprodukt, dessen Key mit `VKB` beginnt, gilt ebenfalls als Verkaufsbedingung
 - `IndLeist` ist das Produkt für individuelle Leistungen, es braucht Text und Preis
 - Entwürfe sind mindestens 14 und höchstens 60 Tage gültig, ohne Angabe 14 Tage
@@ -500,13 +500,14 @@ PMS-Anbindung wird der Entwurf in `angebot_log` eingetragen. `destructiveHint: f
   `keine`, ohne Angabe `standard_verkaufsbedingungen`
 
 **`angebotsentwurf_positionen_setzen(angebotsnr, positionen, verkaufsbedingungen)`**
-Ersetzt alle Positionen eines Angebots. Erlaubt nur bei Status Entwurf und nicht archiviert, mit
+Ersetzt alle Positionen eines Angebots. Erlaubt bei Status Entwurf oder versendet und nicht archiviert, mit
 den Rollen `angebot.bestellt` und `angebot.abgeschlossen` außerdem nur, wenn keiner der beiden
 Schalter gesetzt ist. Die übergebene Liste ist die komplette neue Liste in der gewünschten
 Reihenfolge, was fehlt, wird entfernt. Vorher `angebot_lesen` aufrufen. Geschrieben werden je
 Position nur Produkt, Text, Menge, Preis und MwSt. aus dem Katalog, Rabatte und andere Felder
 einzelner Positionen gehen verloren. Kopf, Empfänger und Custom Fields des Angebots bleiben
-unverändert. Die Antwort nennt Netto und Brutto vorher und nachher. `destructiveHint: false`.
+unverändert, der Status auch: Ein versendetes Angebot bleibt versendet, Invoice Ninja verschickt
+nichts neu. Die Antwort nennt Netto und Brutto vorher und nachher. `destructiveHint: false`.
 - `angebotsnr` (str, Pflicht)
 - `positionen` (list[dict], Pflicht): wie bei `angebotsentwurf_anlegen`. Ohne `text` gilt der
   Katalogtext, eigene Texte also immer mitschicken
@@ -517,7 +518,7 @@ unverändert. Die Antwort nennt Netto und Brutto vorher und nachher. `destructiv
 
 **`angebotsentwurf_kopf_setzen(angebotsnr, gueltig_bis, bezeichnung, oeffentliche_notiz)`**
 Ändert Kopfdaten eines Angebots. Es gelten dieselben Sperren wie bei
-`angebotsentwurf_positionen_setzen`: nur Status Entwurf, nicht archiviert, mit den Rollen
+`angebotsentwurf_positionen_setzen`: nur Status Entwurf oder versendet, nicht archiviert, mit den Rollen
 `angebot.bestellt` und `angebot.abgeschlossen` außerdem nur, wenn keiner der beiden Schalter
 gesetzt ist. Mindestens ein Feld ist Pflicht, nicht angegebene Felder bleiben unverändert. Die
 Antwort nennt die geänderten Felder. `destructiveHint: false`.

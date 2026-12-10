@@ -228,8 +228,8 @@ def test_positionen_setzen_ohne_bestell_sperre(katalog):
     text = t.angebotsentwurf_positionen_setzen("desktop", "AN-1", [{"produkt": "Beratung"}])
     assert [i["product_key"] for i in katalog["aufrufe"][-1][2]] == ["Beratung"]
     assert "Verkaufsbedingungen" not in text
-    katalog["quotes"] = [_quote(status="2")]
-    with pytest.raises(t.ToolFehler, match="nicht Entwurf"):
+    katalog["quotes"] = [_quote(status="3")]
+    with pytest.raises(t.ToolFehler, match="Nur Entwürfe und versendete"):
         t.angebotsentwurf_positionen_setzen("desktop", "AN-1", [{"produkt": "Beratung"}])
 
 
