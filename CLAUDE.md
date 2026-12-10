@@ -19,6 +19,8 @@ vorher Teil von DSS-PMS (`mcp_server.py`, `services/in_mcp_tools.py`, bis Commit
   Instanzbezeichnung steht ohnehin in den Server-Instructions
 - **Deploy:** `docker compose up -d --build` im Repo-Ordner. MCP-Clients übernehmen neue Tools/Felder
   meist erst nach einem eigenen Neustart, manche cachen `.env` beim eigenen Start
+- **Angebote ändern:** `_entwurf_pruefen()` erlaubt Status Entwurf und versendet (`ANGEBOT_AENDERBAR`,
+  seit 10.12.2026, weil PMS neue Angebote sofort `mark_sent` setzt), Status bleibt. Rechnungen nur Entwurf
 - IN-Gotchas (gelten für jedes IN): Client-PUT ersetzt die Kontaktliste, MwSt. je Position,
   `tax_id` = Steuerkategorie, Schreibaufrufe mit `Accept: application/json`, `status_id` ist ein String
 - **Tool-Zahl:** `LESE_TOOLS` 14 (ohne `PMS_DB_PATH` 13), `SCHREIB_TOOLS` 7, `RECHNUNGS_TOOLS` 8
